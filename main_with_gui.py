@@ -7,6 +7,7 @@ Features:
 - GUI mainloop in main thread
 - MIND voice loop in separate thread
 - Manual speak/stop buttons as fallback
+- Text input field for typing questions directly
 """
 
 import threading
@@ -25,6 +26,10 @@ mind_thread = None
 gui_instance = None
 wake_detector = None
 
+# Queue for text input from GUI
+import queue
+text_input_queue = queue.Queue()
+
 
 def run_mind_with_gui():
     """
@@ -40,7 +45,8 @@ def run_mind_with_gui():
     print("Initializing MIND GUI...")
     gui_instance = ModernMINDGUI(
         on_speak_click=on_speak_button_click,
-        on_stop_click=on_stop_button_click
+        on_stop_click=on_stop_button_click,
+        on_text_submit=on_text_submit
     )
     
     # Create MIND assistant
@@ -75,6 +81,13 @@ def on_stop_button_click():
     global stop_event
     stop_event.set()
     print("[Stop button clicked - listening stopped]")
+
+
+def on_text_submit(text: str):
+    """Callback when text is submitted from GUI input field."""
+    global text_input_queue
+    print(f"[Text submitted]: {text}")
+    text_input_queue.put(text)
 
 
 def on_wake_word_detected():
@@ -131,13 +144,56 @@ def run_mind_main_loop(mind: MIND, gui: ModernMINDGUI):
     
     while mind.is_running:
         try:
-            # Wait for speak button OR wake word
-            speak_event.wait()
+            # ── Check for text input from GUI (non-blocking) ──
+            text_from_gui = None
+            try:
+                text_from_gui = text_input_queue.get_nowait()
+            except queue.Empty:
+                pass
+            
+            if text_from_gui:
+                # Process typed text through the same pipeline
+                user_input = text_from_gui
+                print(f"[Typed]: {user_input}")
+                
+                # Check for exit commands
+                if user_input.lower() in ["stop", "exit", "quit", "bye", "goodbye", "sleep"]:
+                    gui.add_system_message("Shutdown command received")
+                    gui.add_mind_response("Goodbye! 👋")
+                    mind.speak("Goodbye!")
+                    break
+                
+                # Process: act first, then think
+                gui.set_thinking(True)
+                action_result = mind.act(user_input)
+                
+                if action_result:
+                    gui.set_thinking(False)
+                    gui.add_mind_response(action_result)
+                    mind.speak(action_result)
+                else:
+                    response = mind.think(user_input)
+                    gui.set_thinking(False)
+                    if response:
+                        gui.add_mind_response(response)
+                        mind.speak(response)
+                    else:
+                        gui.add_mind_response("Sorry, I had trouble processing that.")
+                        mind.speak("Sorry, I had trouble processing that.")
+                
+                gui.set_thinking(False)
+                gui.set_listening(False)
+                continue
+            
+            # ── Wait for speak button OR wake word (with timeout to check text queue) ──
+            speak_event.wait(timeout=0.3)
+            if not speak_event.is_set():
+                continue  # Loop back to check text queue
             speak_event.clear()
             
             # Step 1: LISTEN
             gui.set_listening(True)
-            gui.add_system_message("[🎤 Listening - speak your command]")
+            gui.add_system_message("🎤 Listening — speak your command…")
             
             print("\n[Listening for command...]")
             user_input = mind.listen()
@@ -146,7 +202,7 @@ def run_mind_main_loop(mind: MIND, gui: ModernMINDGUI):
             if stop_event.is_set():
                 stop_event.clear()
                 gui.set_listening(False)
-                gui.add_system_message("[⏹ Listening stopped by user]")
+                gui.add_system_message("⏹ Listening stopped")
                 print("[Listening stopped by user]")
                 continue
             
@@ -154,14 +210,14 @@ def run_mind_main_loop(mind: MIND, gui: ModernMINDGUI):
             
             if not user_input:
                 print("[No input detected]")
-                gui.add_system_message("[No input detected - say 'Hey MIND' again]")
+                gui.add_system_message("No speech detected — try typing your question below!")
                 continue
             
             # Check for exit commands
             if user_input.lower() in ["stop", "exit", "quit", "bye", "goodbye", "sleep"]:
                 gui.add_system_message("Shutdown command received")
                 mind.logger.info("Shutting down MIND Assistant")
-                gui.add_mind_response("Goodbye!")
+                gui.add_mind_response("Goodbye! 👋")
                 mind.speak("Goodbye!")
                 break
             
@@ -176,21 +232,14 @@ def run_mind_main_loop(mind: MIND, gui: ModernMINDGUI):
             action_result = mind.act(user_input)
             
             if action_result:
-                # A skill was executed
                 gui.set_thinking(False)
                 print(f"[Action]: {action_result}")
                 gui.add_mind_response(action_result)
-                
-                # Speak the action result
                 print("[Speaking...]")
                 mind.speak(action_result)
-            
             else:
-                # No skill matched, use LLM for chat
                 print("[Thinking...]")
-                
                 response = mind.think(user_input)
-                
                 gui.set_thinking(False)
                 
                 if not response:
@@ -202,19 +251,17 @@ def run_mind_main_loop(mind: MIND, gui: ModernMINDGUI):
                 
                 print(f"[MIND responds]: {response}")
                 gui.add_mind_response(response)
-                
-                # Step 3: SPEAK
                 print("[Speaking...]")
                 mind.speak(response)
             
-            # Reset status - back to ready
+            # Reset status
             gui.set_thinking(False)
             gui.set_listening(False)
-            print("[Ready - click Speak to continue]")
+            print("[Ready - click Speak or type to continue]")
         
         except KeyboardInterrupt:
             print("\n[Interrupted by user]")
-            gui.add_system_message("[Interrupted by user - shutting down]")
+            gui.add_system_message("Interrupted — shutting down")
             mind.logger.info("MIND interrupted by user")
             break
         

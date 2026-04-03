@@ -1,13 +1,41 @@
+# ─── Python ──────────────────────────────────────
 __pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+dist/
+build/
+*.egg
+
+# ─── Virtual environments ────────────────────────
+.venv/
+venv/
+env/
+
+# ─── Environment / Secrets ───────────────────────
 .env
-.venv
+
+# ─── IDE / Editor ────────────────────────────────
 .vscode/
-.cache/
+.idea/
+*.swp
+*.swo
+*~
+
+# ─── OS files ────────────────────────────────────
 .DS_Store
-*.pyc
-*.pyo
-*.pyd
+Thumbs.db
+
+# ─── Logs & Cache ────────────────────────────────
 *.log
 *.sqlite3
-.idea/
+.cache/
+
+# ─── Node (if any) ───────────────────────────────
 node_modules/
+package-lock.json
+
+# ─── Planning / Agent files ──────────────────────
+.planning/
+.gemini/

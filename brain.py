@@ -9,7 +9,14 @@ import os
 import logging
 from typing import Optional, List, Dict
 from dotenv import load_dotenv
-import openai
+
+# Graceful openai import — demo mode works without it
+try:
+    import openai
+    _OPENAI_AVAILABLE = hasattr(openai, 'OpenAI')
+except ImportError:
+    openai = None
+    _OPENAI_AVAILABLE = False
 
 
 logger = logging.getLogger(__name__)
@@ -54,23 +61,25 @@ def initialize_brain() -> bool:
     """
     config = BrainConfig()
     
+    if not _OPENAI_AVAILABLE:
+        logger.warning("OpenAI library not available — running in DEMO MODE")
+        return True  # Still return True so the app starts
+    
     if not config.api_key:
-        logger.error(
-            "Cannot initialize brain: OpenAI API key is missing. "
-            "Set OPENAI_API_KEY in your .env file."
+        logger.warning(
+            "OPENAI_API_KEY not set — running in DEMO MODE. "
+            "Set it in your .env file for full AI responses."
         )
-        return False
+        return True  # Still return True so the app starts
     
     try:
-        # OpenAI v2.x uses client initialization instead of api_key assignment
-        # Just validate the key can be used
         client = openai.OpenAI(api_key=config.api_key)
         logger.info(f"Brain initialized with model: {config.model}")
         return True
     
     except Exception as e:
-        logger.error(f"Error initializing OpenAI API: {e}")
-        return False
+        logger.warning(f"Could not initialize OpenAI API: {e} — using DEMO MODE")
+        return True  # Still return True so the app starts
 
 
 def _demo_response(prompt: str) -> str:
@@ -157,6 +166,10 @@ def think(
     
     config = BrainConfig()
     
+    if not _OPENAI_AVAILABLE:
+        logger.info("OpenAI not available — using DEMO MODE")
+        return _demo_response(prompt)
+    
     if not config.api_key or "placeholder" in config.api_key.lower():
         logger.warning("⚠️  OpenAI API key is not configured or is a placeholder")
         logger.info("Entering DEMO MODE - Using local responses")
@@ -197,25 +210,15 @@ def think(
         
         return assistant_message
     
-    except openai.AuthenticationError:
-        logger.error("❌ Authentication failed: Invalid API key")
-        logger.error("   Please set a valid OPENAI_API_KEY in your .env file")
-        logger.error("   Get one from: https://platform.openai.com/api-keys")
-        logger.info("Falling back to DEMO MODE...")
-        return _demo_response(prompt)
-    
-    except openai.RateLimitError:
-        logger.error("Rate limit exceeded: Too many requests to OpenAI API")
-        logger.info("Falling back to DEMO MODE...")
-        return _demo_response(prompt)
-    
-    except openai.APIError as e:
-        logger.error(f"OpenAI API error: {e}")
-        logger.info("Falling back to DEMO MODE...")
-        return _demo_response(prompt)
-    
     except Exception as e:
-        logger.error(f"Unexpected error during API call: {e}")
+        error_msg = str(e)
+        if "authentication" in error_msg.lower() or "auth" in error_msg.lower():
+            logger.error("❌ Authentication failed: Invalid API key")
+            logger.error("   Please set a valid OPENAI_API_KEY in your .env file")
+        elif "rate" in error_msg.lower() and "limit" in error_msg.lower():
+            logger.error("Rate limit exceeded: Too many requests to OpenAI API")
+        else:
+            logger.error(f"Error during API call: {e}")
         logger.info("Falling back to DEMO MODE...")
         return _demo_response(prompt)
 
@@ -287,20 +290,8 @@ def think_with_context(
         
         return assistant_message
     
-    except openai.AuthenticationError:
-        logger.error("Authentication failed: Invalid API key")
-        return None
-    
-    except openai.RateLimitError:
-        logger.error("Rate limit exceeded: Too many requests to OpenAI API")
-        return None
-    
-    except openai.APIError as e:
-        logger.error(f"OpenAI API error: {e}")
-        return None
-    
     except Exception as e:
-        logger.error(f"Unexpected error during API call: {e}")
+        logger.error(f"Error during API call: {e}")
         return None
 
 
@@ -420,20 +411,8 @@ def think_with_functions(
             'success': True
         }
         
-    except openai.AuthenticationError:
-        logger.error("Authentication failed: Invalid API key")
-        return {'response': None, 'function_calls': [], 'success': False}
-    
-    except openai.RateLimitError:
-        logger.error("Rate limit exceeded: Too many requests to OpenAI API")
-        return {'response': None, 'function_calls': [], 'success': False}
-    
-    except openai.APIError as e:
-        logger.error(f"OpenAI API error: {e}")
-        return {'response': None, 'function_calls': [], 'success': False}
-    
     except Exception as e:
-        logger.error(f"Unexpected error during function call API request: {e}")
+        logger.error(f"Error during function call API request: {e}")
         return {'response': None, 'function_calls': [], 'success': False}
 
 
