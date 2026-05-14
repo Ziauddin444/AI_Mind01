@@ -15,6 +15,13 @@ env/
 
 # ─── Environment / Secrets ───────────────────────
 .env
+.env.local
+.env.*.local
+*.key
+*.pem
+secrets.json
+credentials.json
+~/.aws/credentials
 
 # ─── IDE / Editor ────────────────────────────────
 .vscode/
