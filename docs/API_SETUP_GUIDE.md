@@ -24,7 +24,7 @@ This guide explains how to get free API keys for OpenWeatherMap and NewsAPI, and
 
 ### Add to MIND:
 
-1. Open your `.env` file in `/Users/ziauddin/Desktop/MIND/`
+1. Open your `.env` file in `./`
 2. Find the line: `OPENWEATHER_API_KEY=your_openweathermap_api_key_here`
 3. Replace with your actual key: `OPENWEATHER_API_KEY=abc123def456...`
 4. Save the file
@@ -62,7 +62,7 @@ This guide explains how to get free API keys for OpenWeatherMap and NewsAPI, and
 
 ### Add to MIND:
 
-1. Open your `.env` file in `/Users/ziauddin/Desktop/MIND/`
+1. Open your `.env` file in `./`
 2. Find the line: `NEWSAPI_API_KEY=your_newsapi_key_here`
 3. Replace with your actual key: `NEWSAPI_API_KEY=xyz789uvw012...`
 4. Save the file
@@ -81,7 +81,7 @@ This guide explains how to get free API keys for OpenWeatherMap and NewsAPI, and
 
 ## Configuration File Location
 
-**Main configuration file**: `/Users/ziauddin/Desktop/MIND/.env`
+**Main configuration file**: `./.env`
 
 ### Complete .env File Setup:
 
@@ -99,7 +99,7 @@ NEWSAPI_API_KEY=your_newsapi_key_here
 
 ### How to Create Your .env File:
 
-1. Navigate to: `/Users/ziauddin/Desktop/MIND/`
+1. Navigate to: `./`
 2. Copy the `.env.example` file: `cp .env.example .env`
 3. Edit the `.env` file with your actual API keys
 4. Save the file
@@ -111,7 +111,7 @@ NEWSAPI_API_KEY=your_newsapi_key_here
 ### Test OpenWeatherMap:
 
 ```bash
-cd /Users/ziauddin/Desktop/MIND
+cd .
 python3 -c "
 from mind.act.internet_skills import get_weather
 result = get_weather('London')
@@ -122,7 +122,7 @@ print(result)
 ### Test NewsAPI:
 
 ```bash
-cd /Users/ziauddin/Desktop/MIND
+cd .
 python3 -c "
 from mind.act.internet_skills import get_latest_news
 result = get_latest_news('us', num_articles=3)

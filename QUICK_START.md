@@ -3,7 +3,7 @@
 ## 🚀 START HERE
 
 ```bash
-cd "/Users/ziauddin/minid 2"
+cd "."
 python main_with_gui.py
 ```
 
@@ -34,7 +34,7 @@ python main_with_gui.py
 
 ## ⚙️ Configuration
 
-**Edit:** `/Users/ziauddin/minid 2/.env`
+**Edit:** `./.env`
 
 ```ini
 # Get key from: https://platform.openai.com/api-keys

@@ -17,7 +17,7 @@ from ears import listen
 from brain import BrainConfig, initialize_brain, think
 from voice import speak
 from skills import (
-    tell_time, tell_date, open_website, open_google, 
+    tell_time, tell_date, open_website, open_google, open_youtube,
     get_system_info, take_screenshot, tell_datetime
 )
 from wake_word import WakeWordDetector
@@ -133,7 +133,7 @@ class MIND:
             if any(word in user_lower for word in ["system", "info", "information"]):
                 info = get_system_info()
                 if info:
-                    return str(info)
+                    return f"You're running {info.get('system', 'Unknown')} on a {info.get('processor', 'Unknown')} processor."
             
             if "screenshot" in user_lower or "screen shot" in user_lower:
                 result = take_screenshot()
@@ -147,8 +147,8 @@ class MIND:
             
             if "open" in user_lower and "youtube" in user_lower:
                 query = user_input.replace("open youtube", "").replace("youtube", "").strip()
-                if open_website("youtube.com"):
-                    return "Opened YouTube"
+                if open_youtube(query):
+                    return f"Opened YouTube{' for ' + query if query else ''}"
             
             # No skill matched
             return None

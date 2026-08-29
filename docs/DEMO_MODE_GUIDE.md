@@ -82,7 +82,7 @@ To get full AI capabilities, add a valid OpenAI API key:
 
 2. **Add to .env file:**
    ```bash
-   # Edit /Users/ziauddin/minid 2/.env
+   # Edit ./.env
    OPENAI_API_KEY=sk-your-real-key-here
    ```
 

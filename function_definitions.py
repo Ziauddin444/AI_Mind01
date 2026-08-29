@@ -8,8 +8,7 @@ and call. This allows the LLM to know what capabilities MIND has and when to use
 import json
 import logging
 from typing import Dict, List, Any
-from . import skills
-
+import skills
 
 logger = logging.getLogger(__name__)
 
@@ -214,25 +213,45 @@ def execute_function(function_name: str, arguments: str) -> str:
             result = skills.get_system_info()
             
         elif function_name == "open_calculator":
-            success = skills.open_calculator()
+            success = skills.open_application('calculator')
             result = f"{'Opened' if success else 'Failed to open'} calculator"
-            
         elif function_name == "open_file_manager":
-            success = skills.open_file_manager()
+            import platform as _platform
+            import subprocess
+            try:
+                if _platform.system() == 'Darwin':
+                    subprocess.Popen(['open', os.path.expanduser('~')])
+                elif _platform.system() == 'Windows':
+                    subprocess.Popen(['explorer', os.path.expanduser('~')])
+                else:
+                    subprocess.Popen(['xdg-open', os.path.expanduser('~')])
+                success = True
+            except Exception:
+                success = False
             result = f"{'Opened' if success else 'Failed to open'} file manager"
             
         elif function_name == "lock_screen":
-            success = skills.lock_screen()
+            import platform as _platform
+            import subprocess
+            try:
+                if _platform.system() == 'Darwin':
+                    subprocess.run(['pmset', 'displaysleepnow'], check=True)
+                elif _platform.system() == 'Windows':
+                    subprocess.run(['rundll32.exe', 'user32.dll,LockWorkStation'], check=True)
+                else:
+                    subprocess.run(['loginctl', 'lock-session'], check=True)
+                success = True
+            except Exception:
+                success = False
             result = f"{'Locked' if success else 'Failed to lock'} screen"
             
         elif function_name == "set_volume":
             volume_level = args.get("volume_level", 50)
-            success = skills.set_volume(volume_level)
+            success = skills.set_system_volume(int(volume_level))
             result = f"{'Set' if success else 'Failed to set'} volume to {volume_level}%"
             
         else:
             result = f"Unknown function: {function_name}"
-            logger.warning(f"Attempted to execute unknown function: {function_name}")
         
         logger.info(f"Function '{function_name}' executed successfully")
         return result

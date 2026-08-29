@@ -9,7 +9,7 @@
 
 ### 1️⃣ Install Test Dependencies
 ```bash
-cd /Users/ziauddin/Documents/GitHub/AI_Mind01
+cd .
 pip install pytest pytest-mock pytest-cov
 ```
 
@@ -196,7 +196,7 @@ pytest tests/ -n auto
 
 **Solution**: Ensure you're in project directory:
 ```bash
-cd /Users/ziauddin/Documents/GitHub/AI_Mind01
+cd .
 pytest tests/ -v
 ```
 

@@ -3,7 +3,7 @@
 
 set -e
 
-PROJECT_DIR="/Users/ziauddin/minid 2"
+PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 VENV_PATH="$PROJECT_DIR/.venv"
 
 echo "╔════════════════════════════════════════════╗"

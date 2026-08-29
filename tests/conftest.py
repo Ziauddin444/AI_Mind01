@@ -11,7 +11,8 @@ from datetime import datetime
 
 
 # Add project root to path for imports
-sys.path.insert(0, '/Users/ziauddin/Documents/GitHub/AI_Mind01')
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 
 @pytest.fixture

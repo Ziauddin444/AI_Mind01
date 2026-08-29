@@ -30,7 +30,7 @@ The MIND voice assistant is now fully operational! Here's what was resolved:
 
 ### **Option 1: GUI Mode (Recommended)**
 ```bash
-cd "/Users/ziauddin/minid 2"
+cd "."
 source .venv/bin/activate
 python main_with_gui.py
 ```
@@ -43,7 +43,7 @@ A window will open with:
 
 ### **Option 2: Voice-Only Mode**
 ```bash
-cd "/Users/ziauddin/minid 2"
+cd "."
 source .venv/bin/activate
 python main.py
 ```
@@ -98,7 +98,7 @@ The system recognizes these types of commands:
 To use the full AI capabilities:
 
 1. Get a free API key from [OpenAI](https://platform.openai.com/api-keys)
-2. Edit `/Users/ziauddin/minid 2/.env`
+2. Edit `./.env`
 3. Replace the placeholder:
    ```
    OPENAI_API_KEY=sk-your-actual-key-here
@@ -112,7 +112,7 @@ Without a key, MIND still works in DEMO MODE with local responses.
 ### **Issue: "ModuleNotFoundError: No module named 'customtkinter'"**
 **Fix:**
 ```bash
-cd "/Users/ziauddin/minid 2"
+cd "."
 .venv/bin/pip install customtkinter
 ```
 

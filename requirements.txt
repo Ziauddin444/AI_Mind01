@@ -15,6 +15,9 @@ requests>=2.31.0
 psutil>=5.9.0
 pyautogui>=0.9.53
 
+# GUI Framework
+customtkinter>=5.2.0
+
 # Logging and Configuration
 pydantic>=2.5.0
 
